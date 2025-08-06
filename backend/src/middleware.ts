@@ -1,0 +1,21 @@
+import { NextFunction, Request, Response } from "express";
+import jwt from "jsonwebtoken";
+import { JWT_PASSWORD } from "./config.js";
+export const authMiddleware = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  const header = req.headers["authorization"];
+  //   const token = authHeader.split(" ")[1];
+  const decoded = jwt.verify(header as string, JWT_PASSWORD);
+  if (decoded) {
+    // @ts-ignore
+    req.userId = decoded.id;
+    next();
+  } else {
+    res.status(403).json({
+      msg: "Incorrect credentials",
+    });
+  }
+};
